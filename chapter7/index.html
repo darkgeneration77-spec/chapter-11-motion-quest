@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KSSM Form 2 Science Chapter 7 interactive battle game">
+  <title>Chapter 7 Electric Quest</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand-mark">E7</div>
+      <div>
+        <p class="eyebrow">KSSM FORM 2 SCIENCE</p>
+        <h1>ELECTRIC QUEST</h1>
+      </div>
+      <div class="hud">
+        <span>STAGE <b id="stageHud">1</b></span>
+        <span>XP <b id="scoreHud">0</b></span>
+        <span>HP <b id="livesHud">●●●</b></span>
+      </div>
+    </header>
+
+    <section id="startScreen" class="hero-panel">
+      <div class="hero-copy">
+        <p class="level-chip">CHAPTER 7 // ELECTRICITY &amp; MAGNETISM</p>
+        <h2>Restore the grid.<br><em>Defeat the dark current.</em></h2>
+        <p class="zh-lead">修复电力世界，击败错误概念，掌握电流、电压、电阻、电路与磁力。</p>
+        <div class="mission-grid">
+          <div><span>01</span><b>Power Station</b></div>
+          <div><span>02</span><b>Current River</b></div>
+          <div><span>03</span><b>Resistance Factory</b></div>
+          <div><span>04</span><b>Circuit City</b></div>
+          <div><span>05</span><b>Magnet Fortress</b></div>
+        </div>
+        <button id="startBtn" class="primary">START BATTLE <span>→</span></button>
+        <p class="micro">5 stages · 35 KSSM challenges · bosses · instant bilingual explanations</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="electric-orbit orbit-one"></div>
+        <div class="electric-orbit orbit-two"></div>
+        <div class="spark-pet">
+          <span class="ear left"></span><span class="ear right"></span>
+          <span class="face"></span><span class="eye e1"></span><span class="eye e2"></span>
+          <span class="cheek c1"></span><span class="cheek c2"></span><span class="tail"></span>
+        </div>
+        <div class="formula-card f1">V = IR</div>
+        <div class="formula-card f2">I = Q ÷ t</div>
+        <div class="formula-card f3">N ↔ S</div>
+      </div>
+    </section>
+
+    <section id="playScreen" class="play-area hidden">
+      <div class="stage-map">
+        <div class="map-node active" data-stage="0">1</div>
+        <div class="map-line"></div><div class="map-node" data-stage="1">2</div>
+        <div class="map-line"></div><div class="map-node" data-stage="2">3</div>
+        <div class="map-line"></div><div class="map-node" data-stage="3">4</div>
+        <div class="map-line"></div><div class="map-node boss-node" data-stage="4">B</div>
+      </div>
+
+      <div class="arena">
+        <div class="fighter player">
+          <div class="mini-pet"><span></span></div>
+          <p>SPARK</p>
+          <div class="hpbar"><i id="playerBar"></i></div>
+        </div>
+        <div id="attackBeam" class="attack-beam hidden"></div>
+        <div class="fighter enemy">
+          <div id="enemyAvatar" class="enemy-avatar">?</div>
+          <p id="enemyName">Enemy</p>
+          <div class="hpbar"><i id="enemyBar"></i></div>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <div class="question-head">
+          <div><p id="zone" class="eyebrow"></p><h2 id="tag"></h2></div>
+          <span id="counter"></span>
+        </div>
+        <h3 id="prompt"></h3>
+        <p id="promptZh" class="question-zh"></p>
+        <div id="answers" class="answers"></div>
+        <div id="feedback" class="feedback hidden">
+          <div><b id="feedbackTitle"></b><p id="explanation"></p></div>
+          <button id="nextBtn">NEXT →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultsScreen" class="results hidden">
+      <p class="level-chip">MISSION COMPLETE</p>
+      <div class="trophy">⚡</div>
+      <h2 id="finalRank">GRID MASTER</h2>
+      <p class="zh-lead">任务完成！你已经完成 Chapter 7 五个关卡。</p>
+      <div class="result-stats">
+        <div><b id="finalScore">0</b><span>XP</span></div>
+        <div><b id="mastered">0/35</b><span>MASTERED</span></div>
+        <div><b id="reviewTotal">0</b><span>REVIEW</span></div>
+      </div>
+      <div id="reviewBox" class="review-box hidden"><h3>REVISION TARGETS 需要复习</h3><div id="reviewItems"></div></div>
+      <button id="restartBtn" class="primary">PLAY AGAIN <span>↻</span></button>
+    </section>
+
+    <footer><span>CHAPTER 7</span><p>Electricity · Circuits · Magnetism</p><span>EN / 中文</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
