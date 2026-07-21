@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math Rogue: Trial Run</title>
+  <style>
+    :root{
+      --bg:#07111f;--panel:#0f1d31;--panel2:#152844;--text:#f7fbff;--muted:#a9bad0;
+      --accent:#71e5ff;--gold:#ffd66b;--danger:#ff6b7d;--good:#70e29a;--line:#28415f;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Arial,sans-serif;background:radial-gradient(circle at top,#143256 0,#07111f 50%);color:var(--text);min-height:100vh}
+    .wrap{width:min(1100px,94%);margin:auto;padding:24px 0 40px}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:18px}
+    h1{font-size:clamp(28px,5vw,54px);margin:0;letter-spacing:1px}
+    .sub{color:var(--muted);margin-top:6px}
+    .badge{border:1px solid var(--line);background:rgba(255,255,255,.05);padding:10px 14px;border-radius:999px;font-weight:800}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+    .card{background:linear-gradient(180deg,rgba(21,40,68,.96),rgba(10,24,41,.96));border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+    .arena{min-height:560px;display:flex;flex-direction:column}
+    .hud{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .unit{padding:14px;background:rgba(255,255,255,.04);border-radius:16px;border:1px solid var(--line)}
+    .unit h3{margin:0 0 8px;font-size:16px}
+    .bar{height:14px;background:#07111f;border-radius:999px;overflow:hidden;border:1px solid #203a56}
+    .fill{height:100%;transition:width .35s ease}
+    .playerFill{background:linear-gradient(90deg,#35d07f,#8ff0b5)}
+    .enemyFill{background:linear-gradient(90deg,#ff5369,#ff9a79)}
+    .battle{flex:1;display:grid;place-items:center;position:relative;padding:24px 0}
+    .fighter{font-size:90px;filter:drop-shadow(0 12px 12px rgba(0,0,0,.35));transition:transform .2s ease}
+    .enemy{font-size:105px}
+    .vs{font-size:20px;font-weight:900;color:var(--gold);padding:8px 12px;border:1px solid var(--line);border-radius:999px}
+    .battleRow{display:flex;align-items:center;justify-content:space-around;width:100%}
+    .question{background:#081523;border:1px solid var(--line);border-radius:18px;padding:18px}
+    .question h2{margin:0 0 14px;font-size:24px}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button{border:0;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:800;cursor:pointer;background:#eaf7ff;color:#07111f;transition:.15s transform,.15s opacity}
+    button:hover{transform:translateY(-2px)}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .primary{background:var(--accent)}
+    .gold{background:var(--gold)}
+    .side h2{margin-top:0}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+    .stat{background:#081523;border:1px solid var(--line);padding:12px;border-radius:14px;text-align:center}
+    .stat strong{display:block;font-size:22px;color:var(--gold)}
+    .log{height:160px;overflow:auto;background:#081523;border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--muted);font-size:14px}
+    .upgradeGrid{display:grid;gap:10px}
+    .upgrade{background:#0a1929;border:1px solid var(--line);padding:14px;border-radius:14px}
+    .upgrade h3{margin:0 0 6px;font-size:16px}
+    .upgrade p{margin:0 0 10px;color:var(--muted);font-size:14px}
+    .locked{display:none}
+    .flash{animation:flash .35s ease}
+    .shake{animation:shake .35s ease}
+    @keyframes flash{50%{transform:scale(1.12)}}
+    @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+    .footer{margin-top:14px;color:var(--muted);font-size:13px;text-align:center}
+    @media(max-width:820px){.grid{grid-template-columns:1fr}.arena{min-height:auto}.battleRow{gap:12px}.fighter{font-size:62px}.enemy{font-size:72px}.answers{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>MATH ROGUE</h1>
+        <div class="sub">Solve. Attack. Upgrade. Survive.</div>
+      </div>
+      <div class="badge">SPM Trial Mode</div>
+    </div>
+
+    <div class="grid">
+      <section class="card arena">
+        <div class="hud">
+          <div class="unit">
+            <h3>Player HP <span id="playerHpText">100 / 100</span></h3>
+            <div class="bar"><div id="playerBar" class="fill playerFill" style="width:100%"></div></div>
+          </div>
+          <div class="unit">
+            <h3 id="enemyName">Variation Slime</h3>
+            <div class="bar"><div id="enemyBar" class="fill enemyFill" style="width:100%"></div></div>
+          </div>
+        </div>
+
+        <div class="battle">
+          <div class="battleRow">
+            <div id="player" class="fighter">🧙‍♂️</div>
+            <div class="vs">VS</div>
+            <div id="enemy" class="fighter enemy">👾</div>
+          </div>
+        </div>
+
+        <div class="question">
+          <h2 id="questionText">Loading question...</h2>
+          <div id="answers" class="answers"></div>
+        </div>
+      </section>
+
+      <aside class="card side">
+        <h2>Run Status</h2>
+        <div class="stats">
+          <div class="stat"><strong id="floor">1</strong>Floor</div>
+          <div class="stat"><strong id="combo">0</strong>Combo</div>
+          <div class="stat"><strong id="coins">0</strong>Coins</div>
+        </div>
+
+        <h2>Battle Log</h2>
+        <div id="log" class="log"></div>
+
+        <div id="upgradePanel" class="locked">
+          <h2>Choose 1 Upgrade</h2>
+          <div class="upgradeGrid">
+            <div class="upgrade">
+              <h3>Critical Formula</h3>
+              <p>Correct answers deal +8 damage.</p>
+              <button type="button" data-upgrade="damage" class="gold">Choose</button>
+            </div>
+            <div class="upgrade">
+              <h3>Second Chance</h3>
+              <p>Heal 25 HP immediately.</p>
+              <button type="button" data-upgrade="heal" class="gold">Choose</button>
+            </div>
+            <div class="upgrade">
+              <h3>Lucky Calculator</h3>
+              <p>Gain 20 coins and +1 combo.</p>
+              <button type="button" data-upgrade="coins" class="gold">Choose</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="restart" type="button" class="primary" style="width:100%;margin-top:16px">Restart Run</button>
+      </aside>
+    </div>
+    <div class="footer">Prototype: roguelike progression + short SPM-style maths battles.</div>
+  </div>
+
+  <script>
+    const questions = [
+      {q:'If y varies directly as x and y = 12 when x = 3, find k.', a:['2','3','4','6'], c:2},
+      {q:'A line has gradient 3/4. Which equation has the same gradient?', a:['y = 4x + 3','y = 3x + 4','y = 3x/4 + 2','y = -3x/4 + 2'], c:2},
+      {q:'A quarter circle has radius 8 cm. Its area is...', a:['8π','16π','32π','64π'], c:2},
+      {q:'The mode of 2, 3, 3, 5, 7 is...', a:['2','3','4','5'], c:1},
+      {q:'If x + y ≤ 10, which point satisfies the inequality?', a:['(8,5)','(6,6)','(3,4)','(9,4)'], c:2},
+      {q:'A worker cannot be counted as 7.5 people. Minimum workers needed?', a:['7','7.5','8','9'], c:2}
+    ];
+    const enemies = [
+      {name:'Variation Slime',icon:'👾',hp:55},
+      {name:'Matrix Golem',icon:'🤖',hp:75},
+      {name:'Quadratic Beast',icon:'🐲',hp:95},
+      {name:'Probability Witch',icon:'🧙‍♀️',hp:115}
+    ];
+
+    let state;
+    const els = {
+      playerHpText:document.getElementById('playerHpText'),playerBar:document.getElementById('playerBar'),
+      enemyBar:document.getElementById('enemyBar'),enemyName:document.getElementById('enemyName'),enemy:document.getElementById('enemy'),
+      questionText:document.getElementById('questionText'),answers:document.getElementById('answers'),floor:document.getElementById('floor'),
+      combo:document.getElementById('combo'),coins:document.getElementById('coins'),log:document.getElementById('log'),
+      player:document.getElementById('player'),upgradePanel:document.getElementById('upgradePanel')
+    };
+
+    function init(){
+      state={playerHp:100,maxHp:100,damage:18,enemyIndex:0,enemyHp:enemies[0].hp,combo:0,coins:0,qIndex:0,locked:false};
+      els.log.innerHTML='';
+      addLog('The run begins. Defeat every maths monster.');
+      els.upgradePanel.classList.add('locked');
+      render();
+    }
+
+    function addLog(text){
+      const p=document.createElement('div');p.textContent='• '+text;els.log.prepend(p);
+    }
+
+    function render(){
+      const e=enemies[state.enemyIndex % enemies.length];
+      els.playerHpText.textContent=`${Math.max(0,state.playerHp)} / ${state.maxHp}`;
+      els.playerBar.style.width=`${Math.max(0,state.playerHp/state.maxHp*100)}%`;
+      els.enemyBar.style.width=`${Math.max(0,state.enemyHp/e.hp*100)}%`;
+      els.enemyName.textContent=e.name;els.enemy.textContent=e.icon;
+      els.floor.textContent=state.enemyIndex+1;els.combo.textContent=state.combo;els.coins.textContent=state.coins;
+      showQuestion();
+    }
+
+    function showQuestion(){
+      const item=questions[state.qIndex%questions.length];
+      els.questionText.textContent=item.q;
+      els.answers.innerHTML='';
+      item.a.forEach((label,i)=>{
+        const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=state.locked;
+        b.addEventListener('click',()=>answer(i));els.answers.appendChild(b);
+      });
+    }
+
+    function answer(i){
+      if(state.locked)return; state.locked=true;
+      const item=questions[state.qIndex%questions.length];
+      if(i===item.c){
+        state.combo++; const dmg=state.damage+Math.min(12,state.combo*2); state.enemyHp-=dmg; state.coins+=5;
+        els.player.classList.add('flash');setTimeout(()=>els.player.classList.remove('flash'),350);
+        addLog(`Correct! You dealt ${dmg} damage.`);
+        if(state.enemyHp<=0){winEnemy();return;}
+      }else{
+        state.combo=0; const hit=14+state.enemyIndex*3; state.playerHp-=hit;
+        els.player.classList.add('shake');setTimeout(()=>els.player.classList.remove('shake'),350);
+        addLog(`Wrong. The enemy dealt ${hit} damage.`);
+        if(state.playerHp<=0){gameOver();return;}
+      }
+      state.qIndex++;state.locked=false;render();
+    }
+
+    function winEnemy(){
+      addLog(`${enemies[state.enemyIndex%enemies.length].name} defeated.`);
+      els.upgradePanel.classList.remove('locked');
+      els.questionText.textContent='Choose an upgrade to continue.';els.answers.innerHTML='';
+    }
+
+    function nextEnemy(){
+      state.enemyIndex++; const e=enemies[state.enemyIndex%enemies.length];
+      state.enemyHp=e.hp+state.enemyIndex*12; state.qIndex++; state.locked=false;
+      els.upgradePanel.classList.add('locked');addLog(`${e.name} appears!`);render();
+    }
+
+    document.querySelectorAll('[data-upgrade]').forEach(btn=>btn.addEventListener('click',()=>{
+      const u=btn.dataset.upgrade;
+      if(u==='damage'){state.damage+=8;addLog('Upgrade gained: Critical Formula.');}
+      if(u==='heal'){state.playerHp=Math.min(state.maxHp,state.playerHp+25);addLog('Upgrade gained: Second Chance.');}
+      if(u==='coins'){state.coins+=20;state.combo+=1;addLog('Upgrade gained: Lucky Calculator.');}
+      nextEnemy();
+    }));
+
+    function gameOver(){
+      state.locked=true;els.questionText.textContent='RUN OVER';els.answers.innerHTML='';
+      addLog(`You reached Floor ${state.enemyIndex+1}. Restart and build a stronger run.`);render();
+    }
+
+    document.getElementById('restart').addEventListener('click',init);
+    init();
+  </script>
+</body>
+</html>
